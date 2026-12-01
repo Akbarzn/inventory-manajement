@@ -115,6 +115,7 @@ export default {
 
   mounted() {
     EventBus.on("search", this.handleSearch);
+    this.itemStore.fetchItems();
   },
 
   beforeUnmount() {
