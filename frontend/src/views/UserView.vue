@@ -8,7 +8,7 @@
         </div>
 
         <!-- Transaction -->
-        <div v-if="currentComponent === 'transaction'">
+        <div v-if="currentComponent === 'transactions'">
         <div class="component-container">
         <TransactionList />
         </div>
@@ -24,9 +24,28 @@
 </template>
 
 <script>
-    export default {
-        
-    }
+import ItemList from "@/components/user/history/item/ItemList.vue";
+import TransactionList from "@/components/user/history/transaction/TransactionList.vue";
+import HistoryList from "@/components/user/history/transaction/HistoryList.vue";
+
+export default {
+  name: "UserView",
+  components: {
+    ItemList,
+    TransactionList,
+    HistoryList,
+  },
+  props: {
+    currentComponent: {
+      type: String,
+      required: true,
+    },
+    isSidebarVisible: {
+      type: Boolean,
+      required: true,
+    },
+  },
+};
 </script>
 
 

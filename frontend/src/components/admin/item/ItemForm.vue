@@ -42,6 +42,7 @@
 
 <script>
 export default {
+        emits: ['submit', 'cancel'],
   name: "ItemForm",
   props: {
     item: {

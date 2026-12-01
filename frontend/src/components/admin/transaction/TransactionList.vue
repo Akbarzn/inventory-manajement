@@ -30,9 +30,9 @@
               <button
                 class="verif-btn"
                 @click="verifikasi(transaction)"
-                :disabled="transaction.status === 'Returned'"
+                :disabled="transaction.status !== 'PENDING'"
               >
-                {{ transaction.status === "Returned" ? "Returned" : "Verifikasi" }}
+                {{ transaction.status === "PENDING" ? "Verifikasi" : transaction.status === "BORROWED" ? "Dipinjam" : "Dikembalikan" }}
               </button>
             </td>
           </tr>
@@ -43,32 +43,32 @@
 </template>
 
 <script>
+import { useTransactionStore } from "@/store/transactionStore";
+
 export default {
   name: "TransactionList",
   data() {
     return {
-      transactions: [
-        {
-          kode: "BRG001",
-          namaKaryawan: "Karyawan 1",
-          namaBarang: "Barang 1",
-          jumlahPinjam: 12,
-          tanggalPinjam: "2020-01-01",
-          tanggalKembali: "2020-01-15",
-          status: "Not Returned",
-        },
-      ],
+      transactionStore: useTransactionStore(),
     };
   },
+  computed: {
+    transactions() {
+      return this.transactionStore.transactions;
+    },
+  },
   methods: {
-    verifikasi(transaction) {
-      if (transaction.status === "Not Returned") {
-        transaction.status = "Returned";
-        console.log(`Transaksi ${transaction.kode} telah diverifikasi.`);
-      } else {
-        console.log(`Transaksi ${transaction.kode} sudah dalam status 'Returned'.`);
+    async verifikasi(transaction) {
+      if (transaction.status !== "PENDING") return;
+      try {
+        await this.transactionStore.verifyTransaction(transaction.id);
+      } catch (error) {
+        alert(error.message);
       }
     },
+  },
+  mounted() {
+    this.transactionStore.fetchTransactions();
   },
 };
 </script>

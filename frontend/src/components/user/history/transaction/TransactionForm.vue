@@ -2,56 +2,55 @@
     <div class="transaction-form">
         <form @submit.prevent="submitForm">
             <h2>Pengembalian Barang</h2>
+
+            <div>
+                <label for="kode">Kode Transaksi : </label>
+                <input type="text" v-model="form.kode" :disabled="true">
+            </div>
+
+            <div>
+                <label for="nama">Nama Barang : </label>
+                <input type="text" v-model="form.namaBarang" :disabled="true">
+            </div>
+
+            <div>
+                <label for="jumlah">Jumlah Pinjam : </label>
+                <input type="number" v-model="form.jumlahPinjam" :disabled="true">
+            </div>
+
+            <div>
+                <label for="tanggal_pinjam">Tanggal Pinjam : </label>
+                <input type="date" v-model="form.tanggalPinjam" id="tanggal_pinjam" :disabled="true">
+            </div>
+
+            <div class="button-container">
+                <button type="button" @click="cancelForm">Batal</button>
+                <button type="submit">Ajukan</button>
+            </div>
         </form>
-        
-        <div>
-            <label for="kode">Kode Barang : </label>
-            <input type="text" v-model="form.kode" :disabled="true">
-        </div>
-
-        <div>
-            <label for="nama">Nama Produk : </label>
-            <input type="text" v-model="form.nama" :disabled="true">
-        </div>
-
-        <div>
-            <input type="date" v-model="form.tanggal_pinjam" id="tanggal_pinjam" :disabled="true">
-        </div>
-
-        <div>
-            <input type="date" v-model="form.tanggal_kembali" id="tanggal_kembali" :disabled="true">
-        </div>
-
-        <div>
-            <input type="date" v-model="form.jumlah_pinjam" id="jumlah_pinjam" :disabled="true">
-        </div>
-
-        <div class="button-container">
-            <button type="button" @click="cancelForm">Batal</button>
-            <button type="submit" >Ajukan</button>
-        </div>
     </div>
 </template>
 
 <script>
     export default {
+        emits: ['submit', 'cancel'],
         props:{
             transaction:Object,
         },
         data(){
             return{
                 form:{
-                    kode:this.transaction ? this.transaction.kode : "",
-                    nama:this.transaction ? this.transaction.nama : "",
-                    tanggal_pinjam: this.transaction ? this.transaction.tanggal_pinjam : "",
-                    tanggal_kembali: "",
-                    jumlah_pinjam : this.transaction ? this.transaction.jumlah_pinjam : 1,
+                    id: this.transaction ? this.transaction.id : null,
+                    kode: this.transaction ? this.transaction.kode : "",
+                    namaBarang: this.transaction ? this.transaction.namaBarang : "",
+                    jumlahPinjam: this.transaction ? this.transaction.jumlahPinjam : 0,
+                    tanggalPinjam: this.transaction ? this.transaction.tanggalPinjam : "",
                 }
             }
         },
         methods:{
             submitForm(){
-                this.$emit("submit",{...this.form})
+                this.$emit("submit",{ id: this.form.id })
             },
             cancelForm(){
                 this.$emit("cancel")
@@ -60,10 +59,11 @@
         watch:{
             transaction(newTransaction){
                 if(newTransaction){
+                    this.form.id = newTransaction.id
                     this.form.kode = newTransaction.kode
-                    this.form.nama = newTransaction.namaBarang
-                    this.form.tanggal_pinjam = newTransaction.tanggal_pinjam
-                    this.form.tanggal_kembali = newTransaction.tanggal_kembali
+                    this.form.namaBarang = newTransaction.namaBarang
+                    this.form.jumlahPinjam = newTransaction.jumlahPinjam
+                    this.form.tanggalPinjam = newTransaction.tanggalPinjam
                 }
             }
         }

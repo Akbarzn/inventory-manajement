@@ -2,14 +2,14 @@
     <div>
         <form @submit.prevent="submitForm">
         <h2>Peminjaman Barang</h2>
-        
+
         <div>
         <label for="kode">Kode Barang</label>
         <input type="text" v-model="form.kode" id="kode" :disabled="true" />
         </div>
-        
+
         <div>
-        <label for="kode">Nama Produk</label>
+        <label for="nama">Nama Produk</label>
         <input type="text" v-model="form.nama" id="nama" :disabled="true" />
         </div>
 
@@ -19,19 +19,14 @@
         </div>
 
         <div>
-        <label for="tanggal_peminjaman">Tanggal Pinjam</label>
-        <input type="date" v-model="tanggal_pinjam" id="tanggal_pinjam" :disabled="true">
+        <label for="tanggal_pinjam">Tanggal Pinjam</label>
+        <input type="date" v-model="form.tanggal_pinjam" id="tanggal_pinjam" :disabled="true">
         </div>
 
-        <dir>
-        <label for="tanggal_kembali">Tanggal Kembali</label>
-        <input type="date" v-model="tanggal_kembali" id="tanggal_kembali" :disabled="true" />
-        </dir>
-
-        <dir>
+        <div>
         <label for="jumlah_pinjam">Jumlah Pinjam</label>
-        <input type="number" v-model="jumlah_pinjam" id="jumlah_pinjam" :disabled="true" />
-        </dir>
+        <input type="number" v-model.number="form.jumlah_pinjam" id="jumlah_pinjam" min="1" :max="maxJumlah" />
+        </div>
 
         <div class="button-container">
         <button type="button" @click="cancelForm">Batal</button>
@@ -44,28 +39,36 @@
 <script>
     export default {
         name:'FormPeminjaman',
+        emits: ['submit', 'cancel'],
         props:{
-            items:{
+            item:{
                 type:Object,
-                isEdit:Boolean
+                default: null
             }
         },
         data(){
             return{
               form:{
-                kode:this.item ? this.item.kode:"",
-                nama:this.item ? this.item.nama:"",
-                deskripsi:this.item ? this.item.deskripsi:"",
-                tanggal_pinjam: '',
-                tanggal_kembali: '',
-                jumlah_pinjam : 1
+                kode: this.item ? this.item.kode : "",
+                nama: this.item ? this.item.nama : "",
+                deskripsi: this.item ? this.item.deskripsi : "",
+                tanggal_pinjam: new Date().toISOString().slice(0, 10),
+                jumlah_pinjam: 1
               }
+            }
+        },
+        computed:{
+            maxJumlah(){
+                return this.item ? this.item.stock : 1
             }
         },
         methods:{
             submitForm(){
-              // emit custom event submit dgn payload data form
-              this.$emit('submit',{...this.form})
+              // emit submit dengan payload yang dipakai API peminjaman
+              this.$emit('submit', {
+                itemId: this.item.id,
+                quantityBorrowed: Number(this.form.jumlah_pinjam) || 1
+              })
             },
             cancelForm(){
               // emit custom event cancel tanpa payload
@@ -77,8 +80,9 @@
             item(newItem){
                 if(newItem){
                     this.form.kode = newItem.kode
-                    this.form.name = newItem.name
-                    this.form.description = newItem.description
+                    this.form.nama = newItem.nama
+                    this.form.deskripsi = newItem.deskripsi
+                    this.form.jumlah_pinjam = 1
                 }
             }
         }
@@ -96,7 +100,7 @@ form{
   background-color: aquamarine;
   padding: 20px;
   border-radius: 8px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 0 10px rgba(0,0,0,0.1)
 }
 
 h2{
@@ -126,9 +130,9 @@ button{
   padding: 10px;
   cursor: pointer;
   border-radius:4px;
-&:hover{
-  background-color: #45a049;
 }
+button:hover{
+  background-color: #45a049;
 }
 
 button[type="button"]{

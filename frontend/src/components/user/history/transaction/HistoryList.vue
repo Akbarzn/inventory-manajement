@@ -33,33 +33,18 @@
 </template>
 
 <script>
+import { useTransactionStore } from "@/store/transactionStore";
+
 export default {
     name:'HistoyList',
     data(){
         return{
-            histories:[
-                {
-                id:1,
-                namaBarang:"Hp Vivo y210",
-                jumlahPinjam:"2002-11-20",
-                tanggalKembali:"2002-11-29",
-                status:"Diproses"
-                },
-                {
-                id:2,
-                namaBarang:"Hp Lenowo A3",
-                jumlahPinjam:"2002-12-20",
-                tanggalKembali:"2002-12-29",
-                status:"Selesai"
-                },
-                {
-                id:3,
-                namaBarang:"Hp Samsung S4",
-                jumlahPinjam:"2003-11-20",
-                tanggalKembali:"2003-11-2",
-                status:"Menunggu"
-                },
-            ]
+            transactionStore: useTransactionStore(),
+        }
+    },
+    computed:{
+        histories(){
+            return this.transactionStore.myTransactions;
         }
     },
     methods:{
@@ -71,6 +56,9 @@ export default {
             }
             return new Date(dateString).toLocaleDateString("id-ID",options)
         }
+    },
+    mounted(){
+        this.transactionStore.fetchMyTransactions();
     }
 };
 </script>

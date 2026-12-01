@@ -6,7 +6,6 @@
         <thead>
           <tr>
             <th>ID</th>
-            <th>Nama User</th>
             <th>Nama Barang</th>
             <th>Jumlah Pinjam</th>
             <th>Tanggal Pinjam</th>
@@ -16,9 +15,8 @@
           </tr>
         </thead>
         <tbody>
-          <tr>
+          <tr v-for="transaction in transactions" :key="transaction.id">
             <td>{{ transaction.id }}</td>
-            <td>{{ transaction.namaUser }}</td>
             <td>{{ transaction.namaBarang }}</td>
             <td>{{ transaction.jumlahPinjam }}</td>
             <td>{{ transaction.tanggalPinjam }}</td>
@@ -28,9 +26,9 @@
               <button
                 class="return-btn"
                 @click="openReturnForm(transaction)"
-                :disabled="transaction.status === Returned"
+                :disabled="transaction.status !== 'BORROWED'"
               >
-                {{ transaction.status === "Returned" ? "Dikembalikan" : "Kembalikan" }}
+                {{ transaction.status === "BORROWED" ? "Kembalikan" : transaction.status === "RETURNED" ? "Dikembalikan" : "Menunggu Verifikasi" }}
               </button>
             </td>
           </tr>
@@ -50,6 +48,7 @@
 <script>
 import TransactionForm from "./TransactionForm.vue";
 import Modal from "@/components/Modal.vue";
+import { useTransactionStore } from "@/store/transactionStore";
 
 export default {
   components: {
@@ -58,51 +57,36 @@ export default {
   },
   data() {
     return {
-      transaction: [
-        {
-          id: 1,
-          namaBarang: "Hp Vivo y210",
-          jumlahPinjam: 1,
-          tanggalPinjam: "2002-10-11",
-          tanggalKembali: "2002-11-29",
-          status: "Borrowed",
-        },
-        {
-          id: 2,
-          namaBarang: "Hp Lenowo A3",
-          jumlahPinjam: 1,
-          tanggalPinjam: "2002-11-11",
-          tanggalKembali: "2002-12-29",
-          status: "Borrowed",
-        },
-        {
-          id: 3,
-          namaBarang: "Hp Samsung S4",
-          jumlahPinjam: 1,
-          tanggalPinjam: "2002-10-18",
-          tanggalKembali: "2003-11-2",
-          status: "Borrowed",
-        },
-      ],
+      transactionStore: useTransactionStore(),
       showForm: false,
       selectedTransaction: null,
     };
+  },
+  computed: {
+    transactions() {
+      return this.transactionStore.myTransactions;
+    },
   },
   methods: {
     openReturnForm(transaction) {
       this.selectedTransaction = { ...transaction };
       this.showForm = true;
     },
-    handleReturn(updateTransaction) {
-      const index = this.transaction.findIndex((t) => t.id === updateTransaction.id);
-      if (index !== -1) {
-        this.transaction[index] = { ...updateTransaction, status: "Returned" };
+    async handleReturn(payload) {
+      try {
+        await this.transactionStore.returnItem(payload.id);
+      } catch (error) {
+        alert(error.message);
       }
       this.cancelReturnForm();
     },
-    cancelRetunrForm() {
-      (this.showForm = false), (this.selectedTransaction = null);
+    cancelReturnForm() {
+      this.showForm = false;
+      this.selectedTransaction = null;
     },
+  },
+  mounted() {
+    this.transactionStore.fetchMyTransactions();
   },
 };
 </script>

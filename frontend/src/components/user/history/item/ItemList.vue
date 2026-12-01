@@ -9,7 +9,6 @@
             <th>Kode Barang</th>
             <th>Nama Barang</th>
             <th>Deskripsi</th>
-            <th>Deskripsi</th>
             <th>Stock</th>
             <th class="action-column">Aksi</th>
         </tr>
@@ -17,7 +16,7 @@
         <tbody>
         <tr v-for="item in filteredItems" :key="item.kode">
             <td>{{ item.kode }}</td>
-            <td>{{ item.name }}</td>
+            <td>{{ item.nama }}</td>
             <td>{{ item.deskripsi }}</td>
             <td>{{ item.stock }}</td>
             <td class="action-btn">
@@ -30,7 +29,7 @@
         </tbody>
         </table>
         </div>
-        <Modal :show="showForm" @close="cancelBorrowForm">
+        <Modal :visible="showForm" @close="cancelBorrowForm">
         <ItemForm
         :item="selectedItem"
         @submit="handleBorrow"
@@ -42,9 +41,11 @@
 
 <script>
 // import ItemForm from './ItemForm.vue';
-import ItemForm from "@/components/user/item/ItemForm.vue";
+import ItemForm from "@/components/user/history/item/ItemForm.vue";
 import Modal from '@/components/Modal.vue';
 import { EventBus } from '@/utils/EventBus'
+import { useItemStore } from "@/store/itemStore";
+import { useTransactionStore } from "@/store/transactionStore";
   
 export default {
         name:'ItemList',
@@ -54,26 +55,8 @@ export default {
         },
         data(){
             return{
-                items:[
-                    {
-                        kode:'HP001',
-                        nama:'Hp Vivo y210',
-                        deskripsi:'ini Hp vivo terbaru',
-                        stock:10
-                    },
-                    {
-                        kode:'HP002',
-                        nama:'Hp Lenovo A2',
-                        deskripsi:'ini Hp Lenovo terbaru',
-                        stock:10
-                    },
-                    {
-                        kode:'HP003',
-                        nama:'Hp Samsung s4',
-                        deskripsi:'ini Hp Samsung terbaru',
-                        stock:10
-                    },
-                ],
+                itemStore: useItemStore(),
+                transactionStore: useTransactionStore(),
                 showForm:false,
                 selectedItem:null,
                 searchQuery:''
@@ -84,10 +67,15 @@ export default {
                 this.selectedItem = {...item}
                 this.showForm = true
             },
-            handleBorrow(item){
-                console.log('Borrow Item: ',item)
-                // implementasikan logika peminjaman barang disini
-                this.showForm = false
+            async handleBorrow(payload){
+                try {
+                    await this.transactionStore.borrowItem(payload.itemId, payload.quantityBorrowed)
+                    this.showForm = false
+                    this.selectedItem = null
+                    alert("Pengajuan peminjaman berhasil, menunggu verifikasi admin.")
+                } catch (error) {
+                    alert(error.message)
+                }
             },
             cancelBorrowForm(){
                 this.showForm = false
@@ -98,12 +86,16 @@ export default {
             }
         },
         mounted(){
+            this.itemStore.fetchItems();
             EventBus.on('search',this.handleSearch)
         },
         beforeUnmount(){
             EventBus.off('search',this.handleSearch)
         },
         computed:{
+            items(){
+                return this.itemStore.items;
+            },
             filteredItems(){
                 if(this.searchQuery){
                     return this.items.filter((item) => 

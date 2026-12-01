@@ -25,6 +25,11 @@ async function findTransaction() {
                     select: {
                         name: true,
                     }
+                },
+                user: {
+                    select: {
+                        username: true,
+                    }
                 }
             }
         })
