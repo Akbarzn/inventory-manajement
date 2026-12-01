@@ -1,5 +1,5 @@
 const userRepository = require('./user.repository')
-const bcrypt = require('bcrypt')
+const bcrypt = require('bcryptjs')
 
 const createUser = async (newUserData)=>{
     // hash password yg dikirimkan dari user dari controller
