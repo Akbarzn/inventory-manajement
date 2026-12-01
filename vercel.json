@@ -1,0 +1,1 @@
+{"buildCommand":"npm --prefix frontend run build && ./backend/node_modules/.bin/prisma generate --schema=backend/prisma/schema.prisma","installCommand":"npm install --prefix frontend && npm install --prefix backend","outputDirectory":"frontend/dist"}

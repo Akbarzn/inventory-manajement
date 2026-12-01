@@ -11,7 +11,7 @@
         :item="item"
         @editItem="editItem"
         @delete-item="deleteItem"
-        class="col-md-6 col-lg-3 c-wid mt-2"
+        class="col-md-6 col-lg-3"
       />
     </div>
     <Modal :visible="showForm" @close="cancelEditForm">
@@ -123,6 +123,7 @@ export default {
 
   setup() {
     const itemStore = useItemStore();
+
     return { itemStore };
   },
 };
@@ -134,9 +135,6 @@ export default {
   border-radius: 8px;
   margin: auto;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-}
-.c-wid{
-  width: 300px;
 }
 
 .header h2 {

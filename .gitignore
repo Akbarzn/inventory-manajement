@@ -1,0 +1,16 @@
+# Vercel
+.vercel
+
+# Dependencies — jangan pernah di-push
+node_modules/
+
+# Build output frontend
+frontend/dist/
+
+# Environment berisi secret — jangan pernah di-push.
+# File template (.env.example) dan .env.development TIDAK mengandung
+# secret, jadi tetap di-track.
+.env
+backend/.env
+frontend/.env.local
+frontend/.env.*.local
